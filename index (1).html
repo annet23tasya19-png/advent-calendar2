@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Майстерня Санти — адвент-календар</title>
+<style>
+:root{
+  --pine:#12392f; --pine2:#1b5244; --felt:#c8323c; --gold:#f6c445; --snow:#fffaf0;
+  --wood:#8a5a35; --ink:#2b2118;
+  --c-creative:#7b4fc9; --c-applique:#1f8a70; --c-drawing:#d9822b; --c-decor:#c8323c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:ui-rounded,"Trebuchet MS","Segoe UI",Roboto,sans-serif;
+  color:var(--snow);
+  background:
+    radial-gradient(circle at 20% 10%,rgba(255,255,255,.10) 0 2px,transparent 3px) 0 0/46px 46px,
+    radial-gradient(circle at 70% 60%,rgba(255,255,255,.08) 0 2px,transparent 3px) 0 0/62px 62px,
+    linear-gradient(180deg,var(--pine),var(--pine2));
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+}
+header{padding:16px 14px 6px;text-align:center}
+h1{margin:0;font-size:clamp(26px,8vw,40px);line-height:1.1;letter-spacing:.5px}
+.sub{margin:6px 0 0;font-size:15px;opacity:.85}
+.bar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
+.pill{background:var(--snow);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.pill b{color:#d18a00}
+#teacherBtn{font:inherit;font-weight:700;font-size:14px;border:2px dashed var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:8px 14px;cursor:pointer}
+body.teacher #teacherBtn{background:var(--gold);color:var(--ink)}
+#notice{margin:8px auto 0;max-width:420px;font-size:14px;text-align:center;opacity:.9;min-height:20px;padding:0 14px}
+main{max-width:520px;margin:0 auto;padding:10px 12px 28px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.win{
+  position:relative;aspect-ratio:1;border:0;border-radius:14px;cursor:pointer;
+  font:inherit;font-weight:900;font-size:clamp(24px,8vw,34px);color:var(--snow);
+  background:linear-gradient(160deg,var(--felt),#9d2230);
+  box-shadow:0 5px 0 #6e1620,inset 0 0 0 3px rgba(246,196,69,.55);
+  transition:transform .12s;
+}
+.win:active{transform:translateY(3px);box-shadow:0 2px 0 #6e1620,inset 0 0 0 3px rgba(246,196,69,.55)}
+.win .ic{position:absolute;left:6px;bottom:4px;font-size:15px}
+.win .badge{position:absolute;right:5px;top:3px;font-size:17px}
+.win.locked{background:linear-gradient(160deg,#5b6b66,#43524d);box-shadow:0 5px 0 #2c3733,inset 0 0 0 3px rgba(255,255,255,.18);color:rgba(255,255,255,.7)}
+.win.opened{background:linear-gradient(160deg,var(--wood),#6a4326);box-shadow:0 5px 0 #43281a,inset 0 0 0 3px rgba(246,196,69,.55)}
+.win.today{outline:4px solid var(--gold);outline-offset:2px}
+.win.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:18px;font-size:13px;opacity:.9}
+.reset{display:block;margin:18px auto 0;font:inherit;font-size:13px;color:var(--snow);opacity:.6;background:none;border:0;text-decoration:underline;cursor:pointer}
+
+#modal{position:fixed;inset:0;background:rgba(10,25,20,.82);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+#modal.show{display:flex}
+.sheet{width:100%;max-width:420px;max-height:92vh;overflow:auto;background:var(--snow);color:var(--ink);border-radius:22px;padding:20px 18px 18px;text-align:center;position:relative;animation:pop .25s}
+@keyframes pop{from{transform:scale(.88);opacity:0}}
+.close{position:absolute;right:10px;top:8px;width:44px;height:44px;border:0;background:none;font-size:28px;cursor:pointer;color:#7a6a5a}
+.dayno{font-weight:900;font-size:18px;color:var(--felt)}
+.gift{position:relative;width:150px;height:150px;margin:10px auto 6px;cursor:pointer;background:none;border:0;display:block}
+.gift .box{position:absolute;left:15px;right:15px;bottom:0;height:90px;background:var(--felt);border-radius:8px}
+.gift .box::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:var(--gold)}
+.gift .lid{position:absolute;left:8px;right:8px;bottom:84px;height:34px;background:#d8404b;border-radius:8px;transform-origin:left bottom;transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .7s}
+.gift .lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:var(--gold)}
+.gift .lid::after{content:"🎀";position:absolute;left:50%;top:-26px;margin-left:-18px;font-size:34px}
+.gift:not(.open){animation:wiggle 1.6s infinite}
+@keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-6deg)}90%{transform:rotate(6deg)}95%{transform:rotate(-4deg)}}
+.gift.open .lid{transform:translate(-20px,-60px) rotate(-35deg);opacity:0}
+.gift.open .star{opacity:1;transform:translateY(-34px) scale(1)}
+.gift .star{position:absolute;left:50%;margin-left:-28px;top:20px;font-size:56px;opacity:0;transform:scale(.2);transition:all .6s .2s}
+.hint{font-weight:700;font-size:17px;margin:4px 0 8px}
+.task{display:none}
+.task.show{display:block;animation:pop .3s}
+.tag{display:inline-block;color:#fff;font-weight:800;font-size:15px;border-radius:999px;padding:5px 14px;margin-bottom:8px}
+.task h2{margin:2px 0 8px;font-size:26px;line-height:1.15}
+.task p{margin:0 0 14px;font-size:20px;line-height:1.4}
+.done{font:inherit;font-weight:900;font-size:20px;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #b78a12;cursor:pointer}
+.done:active{transform:translateY(3px);box-shadow:0 1px 0 #b78a12}
+.done[disabled]{background:#e8dfc9;box-shadow:none;color:#6b5d48;cursor:default}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+@media (prefers-reduced-motion:reduce){.gift:not(.open),.win.shake{animation:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎅 Майстерня Санти</h1>
+  <p class="sub">Щодня — нове віконце й нове завдання!</p>
+  <div class="bar">
+    <div class="pill">⭐ Зірочок: <b id="stars">0</b> з 24</div>
+    <button id="teacherBtn" type="button">Режим учителя</button>
+  </div>
+  <div id="notice"></div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="legend" id="legend"></div>
+  <button class="reset" id="reset" type="button">Почати спочатку</button>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <button class="close" id="close" type="button" aria-label="Закрити">✕</button>
+    <div class="dayno" id="mDay"></div>
+    <button class="gift" id="gift" type="button" aria-label="Відкрити подарунок">
+      <span class="star">⭐</span><span class="box"></span><span class="lid"></span>
+    </button>
+    <div class="hint" id="hint">Торкнись подарунка!</div>
+    <div class="task" id="task">
+      <span class="tag" id="mTag"></span>
+      <h2 id="mTitle"></h2>
+      <p id="mText"></p>
+      <button class="done" id="doneBtn" type="button">Я виконав(ла)! ⭐</button>
+    </div>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ============================================================
+   ЗАВДАННЯ — редагуйте тут. 24 пункти, по порядку від 1 до 24.
+   type: creative (творче) | applique (аплікація)
+         drawing (малювання) | decor (прикраса)
+   Текст завдання — до 3 коротких речень.
+   ============================================================ */
+const ЗАВДАННЯ = [
+  {type:"creative", title:"Лист до Санти",        text:"Уяви, що ти ельф у майстерні Санти. Вигадай собі ім’я ельфа. Розкажи його дорослим."},
+  {type:"applique", title:"Ялинка з трикутників", text:"Виріж з кольорового паперу три трикутники. Наклей їх один на одного. Прикрась ялинку кружечками."},
+  {type:"drawing",  title:"Санта-Клаус",          text:"Намалюй Санту з великою бородою. Не забудь червону шапку. Розфарбуй його."},
+  {type:"decor",    title:"Сніжинка",             text:"Склади аркуш паперу вчетверо. Виріж візерунки з кутиків. Розгорни свою сніжинку."},
+  {type:"creative", title:"Подарунок для друга",  text:"Придумай, що б ти подарував другові. Це може бути навіть чарівна річ. Розкажи про це вдома."},
+  {type:"applique", title:"Сніговик",             text:"Виріж три білі кружечки різного розміру. Наклей їх стовпчиком. Додай ніс-морквину й очі."},
+  {type:"drawing",  title:"Північне сяйво",       text:"Намалюй небо кольоровими хвилями. Використай синій, зелений і фіолетовий. Додай білі зірочки."},
+  {type:"decor",    title:"Паперовий ланцюжок",   text:"Наріж смужки кольорового паперу. Склей кожну в кільце. Зачіпляй кільця одне за одне."},
+  {type:"creative", title:"Ім’я оленя",           text:"Уяви, що в тебе є чарівний олень. Вигадай, як його звати. Придумай, що він уміє."},
+  {type:"applique", title:"Рукавичка",            text:"Обведи свою долоньку на папері й виріж. Прикрась візерунками з паперових шматочків. Наклей на картон."},
+  {type:"drawing",  title:"Зимове віконце",       text:"Намалюй вікно, за яким падає сніг. Додай на підвіконня свічку. Розфарбуй затишний вечір."},
+  {type:"decor",    title:"Зірка з картону",      text:"Виріж з картону п’ять однакових смужок. Склей їх у зірку. Прикрась блискітками або стразами."},
+  {type:"creative", title:"Чарівний мішок",       text:"Що лежить у мішку Санти? Вигадай п’ять незвичайних подарунків. Розкажи їх мамі чи татові."},
+  {type:"applique", title:"Подарункова коробка",  text:"Виріж з паперу квадрат. Наклей на нього хрестик із паперових смужок. Зроби зверху бантик із паперу."},
+  {type:"drawing",  title:"Ялинка з подарунками", text:"Намалюй велику ялинку. Прикрась її кульками й гірляндою. Намалюй під нею подарунки."},
+  {type:"decor",    title:"Кулька на ялинку",     text:"Виріж з картону коло. Прикрась його візерунками й блискітками. Простягни нитку й повісь."},
+  {type:"creative", title:"Пісенька ельфів",      text:"Придумай два рядки веселої пісеньки. Заспівай її голосно. Навчи цієї пісеньки когось."},
+  {type:"applique", title:"Валянок",              text:"Виріж з паперу великий чобіток. Прикрась його візерунками з кольорових шматочків. Наклей на аркуш."},
+  {type:"drawing",  title:"Сани Санти",           text:"Намалюй сани з подарунками. Запряжи в них оленів. Додай зоряне небо."},
+  {type:"decor",    title:"Кулька з пластиліну", text:"Зліпи з пластиліну велику кульку. Прикрась її блискітками або стразами. Встав петельку з нитки й повісь."},
+  {type:"creative", title:"Казка про ельфа",      text:"Придумай казку про ельфа, який загубив шапку. Розкажи, де він її знайшов. Закінчи казку веселим кінцем."},
+  {type:"applique", title:"Різдвяний віночок",    text:"Виріж зелені листочки з паперу. Наклей їх по колу. Додай червоні ягідки."},
+  {type:"drawing",  title:"Різдвяна листівка",    text:"Намалюй листівку для рідних. Напиши «З Різдвом!» Розфарбуй її яскраво."},
+  {type:"decor",    title:"Подарунок для ялинки", text:"Зроби улюблену прикрасу з паперу, картону, ниток чи пластиліну. Прикрась її блискітками. Повісь на ялинку й пишайся!"}
+];
+
+const ТИПИ = {
+  creative:{name:"Творче завдання", icon:"✨", color:"var(--c-creative)"},
+  applique:{name:"Аплікація",       icon:"✂️", color:"var(--c-applique)"},
+  drawing: {name:"Малювання",       icon:"🎨", color:"var(--c-drawing)"},
+  decor:   {name:"Прикраса",        icon:"🎄", color:"var(--c-decor)"}
+};
+
+/* ---------- Далі — робота календаря ---------- */
+const KEY = "santa-advent-v1";
+let state = {opened:[], done:[]};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.opened && s.done) state = s; } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+const $ = id => document.getElementById(id);
+const now = new Date();
+const inDecember = now.getMonth() === 11;
+const today = now.getDate();
+let teacher = false, current = 0;
+
+function canOpen(n){ return teacher || (inDecember && n <= today); }
+
+function render(){
+  const g = $("grid"); g.innerHTML = "";
+  ЗАВДАННЯ.forEach((t, i) => {
+    const n = i + 1, b = document.createElement("button");
+    b.type = "button";
+    b.className = "win" + (canOpen(n) ? "" : " locked") + (state.opened.includes(n) ? " opened" : "") + (inDecember && n === today ? " today" : "");
+    b.innerHTML = n + '<span class="ic">' + (canOpen(n) ? ТИПИ[t.type].icon : "🔒") + '</span>' + (state.done.includes(n) ? '<span class="badge">⭐</span>' : "");
+    b.setAttribute("aria-label", "Віконце " + n);
+    b.onclick = () => clickWin(n, b);
+    g.appendChild(b);
+  });
+  $("stars").textContent = state.done.length;
+  $("notice").textContent = teacher ? "Режим учителя: усі віконця відкриті."
+    : (!inDecember ? "Календар відкриється 1 грудня." : "");
+}
+
+function clickWin(n, el){
+  if (!canOpen(n)){
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    $("notice").textContent = inDecember ? "Це віконце відчиниться " + n + " грудня!" : "Календар відкриється 1 грудня.";
+    return;
+  }
+  openModal(n);
+}
+
+function openModal(n){
+  current = n;
+  const t = ЗАВДАННЯ[n-1], ty = ТИПИ[t.type], was = state.opened.includes(n);
+  $("mDay").textContent = n + " грудня";
+  $("mTag").textContent = ty.icon + " " + ty.name; $("mTag").style.background = ty.color;
+  $("mTitle").textContent = t.title; $("mText").textContent = t.text;
+  $("gift").classList.toggle("open", was);
+  $("gift").style.display = was ? "none" : "block";
+  $("hint").style.display = was ? "none" : "block";
+  $("task").classList.toggle("show", was);
+  refreshDone();
+  $("modal").classList.add("show");
+}
+
+function refreshDone(){
+  const d = state.done.includes(current), b = $("doneBtn");
+  b.disabled = d; b.textContent = d ? "Зірочку отримано! ⭐" : "Я виконав(ла)! ⭐";
+}
+
+$("gift").onclick = () => {
+  const gf = $("gift"); if (gf.classList.contains("open")) return;
+  gf.classList.add("open"); $("hint").style.display = "none";
+  burst(110);
+  if (!state.opened.includes(current)) { state.opened.push(current); save(); }
+  setTimeout(() => { gf.style.display = "none"; $("task").classList.add("show"); render(); }, 900);
+};
+
+$("doneBtn").onclick = () => {
+  if (state.done.includes(current)) return;
+  state.done.push(current); save(); refreshDone(); render(); burst(160);
+};
+
+function closeModal(){ $("modal").classList.remove("show"); }
+$("close").onclick = closeModal;
+$("modal").onclick = e => { if (e.target === $("modal")) closeModal(); };
+
+$("teacherBtn").onclick = () => {
+  teacher = !teacher; document.body.classList.toggle("teacher", teacher);
+  $("teacherBtn").textContent = teacher ? "Вийти з режиму учителя" : "Режим учителя";
+  render();
+};
+
+$("reset").onclick = () => {
+  if (confirm("Стерти всі зірочки й почати спочатку?")) { state = {opened:[], done:[]}; save(); render(); }
+};
+
+$("legend").innerHTML = Object.values(ТИПИ).map(t => "<span>" + t.icon + " " + t.name + "</span>").join("");
+
+/* ---------- Конфеті ---------- */
+const cv = $("confetti"), cx = cv.getContext("2d");
+let parts = [], raf = 0;
+function sizeCv(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", sizeCv); sizeCv();
+function burst(count){
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) count = Math.round(count / 4);
+  const cols = ["#f6c445","#c8323c","#1f8a70","#7b4fc9","#ffffff","#4cb8ff","#ff8fb1"];
+  for (let i = 0; i < count; i++){
+    parts.push({x:cv.width/2 + (Math.random()-.5)*80, y:cv.height*.45,
+      vx:(Math.random()-.5)*14, vy:-Math.random()*14-4, r:Math.random()*6+4,
+      c:cols[i % cols.length], a:Math.random()*6, va:(Math.random()-.5)*.4, life:0});
+  }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.y < cv.height + 20 && p.life < 140);
+  parts.forEach(p => {
+    p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; p.life++;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c;
+    cx.globalAlpha = Math.min(1, (140 - p.life) / 40);
+    cx.fillRect(-p.r/2, -p.r/2, p.r, p.r * .6); cx.restore();
+  });
+  raf = parts.length ? requestAnimationFrame(tick) : 0;
+}
+
+render();
+</script>
+</body>
+</html>
